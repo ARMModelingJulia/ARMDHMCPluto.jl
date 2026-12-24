@@ -8,9 +8,10 @@ CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
 GLM = "38e38edf-8417-5370-95a0-9cbb8c7f171a"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 
+# Only until the two packages are registered
 [sources]
-ARMDHMCPlutoSupport = {path = "../armdhmcplutosupport.jl"}
-ARMModeling = {path = "../ARMModeling.jl"}
+ARMDHMCPlutoSupport = {path = "../ARMDHMCPlutoSupport"}
+ARMModeling = {path = "../ARMModeling"}
 
 [compat]
 ARMDHMCPlutoSupport = "0.1"
