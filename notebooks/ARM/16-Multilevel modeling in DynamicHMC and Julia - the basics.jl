@@ -5,7 +5,7 @@ using Markdown
 using InteractiveUtils
 
 # ╔═╡ 2871cb60-b1e4-527a-b010-df8319fd4998
-md"## 16-Multilevel modeling in Stan and Julia: the basics."
+md"## 16-Multilevel modeling in DynamicHMC and Julia: the basics."
 
 # ╔═╡ 3567c0e4-1e2d-502e-b13c-1a3967e8c8b8
 md" ###### Widen the cells."

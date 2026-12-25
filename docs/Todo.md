@@ -16,9 +16,18 @@ The notebooks follow those of [ARMCmdStanPluto.jl](https://github.com/ARMModelin
 - [x] 13: six fits of four models, 0.07 standard deviations.
 - [x] 14: two models, 0.07 standard deviations.
 - [x] 16: ten fits, 0.07 standard deviations. Figure 16.2 shows chains without warmup, because DynamicHMC.jl does not keep the warmup draws by default.
+- [x] 17: 13 fits of eight models, 0.11 standard deviations. The two models with latent data have about 2100 parameters and take the longest, several minutes each.
+- [x] 18: five fits of four models, 0.07 standard deviations. Optim.jl finds the maximum likelihood estimate for the censored weights.
+- [x] 19: 15 fits, of which 13 are compared with Stan. The largest difference is 0.11 standard deviations, for the regression with predictors that are not centered. The pilots model with redundant means does not converge in either sampler, which is the point of that section, so it is not compared. For three schools with a uniform prior the posterior has very long tails, so that fit is not compared either.
+- [x] 20: two fits of one model, 0.06 standard deviations.
+- [x] 21: six fits of four models, 0.08 standard deviations.
+- [x] 22: one model, 0.05 standard deviations.
+- [x] 23: six models, 0.12 standard deviations.
+- [x] 24: four models, 0.07 standard deviations.
+- [x] 25: three fits of two models, 0.03 standard deviations.
 
-## Still to write
+Chapters 2 and 11 have no Stan models, so there is nothing to translate. Chapter 15 has no scripts.
 
-- [ ] 17 to 25.
+## To do
 
-Chapters 2 and 11 have no Stan models, so there is nothing to translate.
+- [ ] Timings of chapters 4 and up for the [table in ARMModeling.jl](https://armmodelingjulia.github.io/ARMModeling.jl/dev/timings/).
