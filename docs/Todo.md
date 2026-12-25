@@ -30,4 +30,4 @@ Chapters 2 and 11 have no Stan models, so there is nothing to translate. Chapter
 
 ## To do
 
-- [ ] Timings of chapters 4 and up for the [table in ARMModeling.jl](https://armmodelingjulia.github.io/ARMModeling.jl/dev/timings/).
+- [x] Timings of all chapters, in the table [Results per chapter of ARMModeling.jl](https://armmodelingjulia.github.io/ARMModeling.jl/dev/results/).
