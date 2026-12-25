@@ -9,7 +9,7 @@ This project contains Pluto notebooks with Julia versions of the examples in ["D
 
 The models are fitted with [DynamicHMC.jl](https://github.com/tpapp/DynamicHMC.jl). They are translations of the Stan models in [ARMCmdStanPluto.jl](https://github.com/ARMModelingJulia/ARMCmdStanPluto.jl), and each notebook shows the Stan program above its translation. Support functions and datasets come from [ARMModeling.jl](https://github.com/ARMModelingJulia/ARMModeling.jl), which is loaded by [ARMDHMCPlutoSupport.jl](https://github.com/ARMModelingJulia/ARMDHMCPlutoSupport.jl). Plots use (Cairo)Makie.jl; least squares fits use GLM.jl.
 
-This is work in progress: only some chapters are there. [`docs/Todo.md`](docs/Todo.md) has the state of the notebooks, and [`docs/Translation.md`](docs/Translation.md) shows how a Stan program is translated.
+Every chapter with Stan models in ARMCmdStanPluto.jl has a notebook here. [`docs/Todo.md`](docs/Todo.md) has the state of the notebooks, and [`docs/Translation.md`](docs/Translation.md) shows how a Stan program is translated.
 
 ## Usage
 
@@ -61,7 +61,7 @@ $ ARM_NOTEBOOKS="ARM/03" julia --project=. test/runtests.jl
 $ ARM_STAN=true julia --project=. test/runtests.jl
 ```
 
-`ARM_NOTEBOOKS` selects notebooks, `ARM_NTASKS` sets how many run at once (default 4) and `ARM_TIMEOUT` the seconds allowed per notebook (default 1200). The last line includes the comparison with Stan.
+`ARM_NOTEBOOKS` selects notebooks, `ARM_NTASKS` sets how many run at once (default 4) and `ARM_TIMEOUT` the seconds allowed per notebook (default 3600). The last line includes the comparison with Stan.
 
 ## License
 

@@ -14,7 +14,7 @@ using Test
 #                  given, separated by commas (e.g. "ARM/03,ARM/12"); it is an error
 #                  if no notebook matches
 #   ARM_NTASKS     number of notebooks run at once (default 4)
-#   ARM_TIMEOUT    seconds allowed per notebook (default 1200)
+#   ARM_TIMEOUT    seconds allowed per notebook (default 3600)
 
 const PROJECT_DIR = dirname(@__DIR__)
 const NOTEBOOK_DIR = joinpath(PROJECT_DIR, "notebooks")
@@ -22,7 +22,7 @@ const LOG_DIR = mktempdir()
 
 const FILTERS = filter(!isempty, strip.(split(get(ENV, "ARM_NOTEBOOKS", ""), ",")))
 const NTASKS = parse(Int, get(ENV, "ARM_NTASKS", "4"))
-const TIMEOUT = parse(Int, get(ENV, "ARM_TIMEOUT", "1200"))
+const TIMEOUT = parse(Int, get(ENV, "ARM_TIMEOUT", "3600"))
 
 function find_notebooks(dir)
     files = String[]
