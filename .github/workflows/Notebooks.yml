@@ -56,6 +56,9 @@ jobs:
             git clone --depth 1 https://github.com/ARMModelingJulia/$p.jl.git "$GITHUB_WORKSPACE/$p"
             ln -s "$GITHUB_WORKSPACE/$p" ~/.julia/dev/$p
           done
+      # Before the first use of Julia: without TMPDIR the cache step can't update the registry
+      - name: Create the log folder
+        run: mkdir -p "$TMPDIR"
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
@@ -65,7 +68,6 @@ jobs:
           include-matrix: false
       - name: Install the project's packages
         run: |
-          mkdir -p "$TMPDIR"
           julia --project=$HOME/.julia/dev/$PROJECT -e 'using Pkg; Pkg.instantiate()'
       - name: Run the notebooks
         working-directory: ${{ env.PROJECT }}
