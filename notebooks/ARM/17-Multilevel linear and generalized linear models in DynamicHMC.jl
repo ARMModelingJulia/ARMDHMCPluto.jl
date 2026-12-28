@@ -1,8 +1,27 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
+
+# ╔═╡ a64428af-f919-5a83-b0b5-0f500038ba16
+using Pkg
+
+# ╔═╡ 4c0d8734-f9af-5903-af5a-3da87ee78236
+Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
+
+# ╔═╡ d2e0fbca-c326-54c3-ad7e-4085f40aafa5
+begin
+    # Specific to this notebook
+    using MixedModels
+    using Random
+
+    # Graphics related
+    using CairoMakie
+
+    # Include basic packages
+    using ARMDHMCPlutoSupport
+end
 
 # ╔═╡ 2d487342-b546-5962-8e03-4a79c146b215
 md"## 17-Multilevel linear and generalized linear models in DynamicHMC."
@@ -24,25 +43,6 @@ html"""
 
 # ╔═╡ 4fd969df-0ab7-5636-8fc3-6d30d5a6efcb
 md"###### A typical set of Julia packages to include in notebooks."
-
-# ╔═╡ a64428af-f919-5a83-b0b5-0f500038ba16
-using Pkg
-
-# ╔═╡ 4c0d8734-f9af-5903-af5a-3da87ee78236
-Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
-
-# ╔═╡ d2e0fbca-c326-54c3-ad7e-4085f40aafa5
-begin
-    # Specific to this notebook
-    using MixedModels
-    using Random
-
-    # Graphics related
-    using CairoMakie
-
-    # Include basic packages
-    using ARMDHMCPlutoSupport
-end
 
 # ╔═╡ 406a2069-fb72-53a0-80e7-e84e98ac5dbb
 md"""
@@ -144,23 +144,11 @@ t_simple(L) = as((g_a=as(Vector, L), g_b=as(Vector, L), sigma_a=asℝ₊, sigma_
 # ╔═╡ 8c914b8c-64b3-50fd-b490-7a91e4b5b986
 U_1 = ones(nrow(counties), 1);   # only the constant
 
-# ╔═╡ 3b94f4b9-b46c-5f4d-a05e-b20c13798086
-begin
-	simple = Simple(radon_county, radon_x, U_1, radon_y)
-	# ReverseDiff is faster than the default ForwardDiff for models with many parameters
-	fit_simple = dhmc_sample(simple, t_simple(1); delta=0.95, ad=:ReverseDiff)
-	post_simple = posterior_df(θ -> coefficients(simple, θ), fit_simple)
-	dhmc_summary(post_simple, [:g_a, :g_b, :sigma_a, :sigma_b, :sigma_y])
-end
-
 # ╔═╡ e43bb942-0e2e-52ec-b343-68eff361df8c
 md" ##### The same with MixedModels.jl; `zerocorr` leaves out the correlation."
 
 # ╔═╡ 620848fa-c2db-514e-bc0c-8ea58529b221
 simple_mm = fit(MixedModel, @formula(log_radon ~ floor + zerocorr(1 + floor | county)), houses; REML=true)
-
-# ╔═╡ f6583dda-0876-5370-968e-7f15683b9158
-compare_estimates(simple_mm, post_simple, ["g_a.1", "g_b.1"]; label="dhmc")
 
 # ╔═╡ 897f4e02-a1d0-55df-a1b4-704e430b58df
 md" ##### Modeling the correlation. The slope error has a part `rho` that it shares with the intercept error. This gives the intercepts and slopes of the counties a bivariate normal distribution with correlation `rho`, which has a uniform prior."
@@ -224,19 +212,8 @@ end
 t_corr(L) = as((g_a=as(Vector, L), g_b=as(Vector, L), sigma_a=asℝ₊, sigma_b=asℝ₊, rho=as_interval(-1, 1), sigma_y=asℝ₊,
 	eta_a=as(Vector, 85), eta_b=as(Vector, 85)))
 
-# ╔═╡ 8d2d2d73-6358-5d59-ab0f-d76d81e0a335
-begin
-	corr = Corr(radon_county, radon_x, U_1, radon_y)
-	fit_corr = dhmc_sample(corr, t_corr(1); delta=0.95, ad=:ReverseDiff)
-	post_corr = posterior_df(θ -> coefficients(corr, θ), fit_corr)
-	dhmc_summary(post_corr, [:g_a, :g_b, :sigma_a, :sigma_b, :rho, :sigma_y])
-end
-
 # ╔═╡ 1b68d655-bf72-56ff-b71e-d6baa64c3a6f
 corr_mm = fit(MixedModel, @formula(log_radon ~ floor + (1 + floor | county)), houses; REML=true)
-
-# ╔═╡ fd56af9e-5976-5e52-a453-82f555b8367c
-compare_estimates(corr_mm, post_corr, ["g_a.1", "g_b.1"]; label="dhmc")
 
 # ╔═╡ 15bdbcc2-0d5e-5159-a3e6-321eca603da2
 md" ##### The scaled inverse-Wishart model, for any number `K` of varying coefficients. `X` holds their predictors, with the constant in the first column. The covariance matrix has an inverse-Wishart distribution with `K + 1` degrees of freedom, which gives each correlation a uniform prior. The factors `xi` let the data set the scale of each coefficient. Here `mu` is a parameter itself, instead of `xi * mu_raw`."
@@ -321,38 +298,8 @@ t_wishart(J, K) = as((mu=as(Vector, K), xi=as(Vector, asℝ₊, K), L_diagonal=a
 # ╔═╡ addd0042-974e-5a50-926c-72acba830a22
 X = [ones(nrow(houses)) houses.floor];
 
-# ╔═╡ daa460d2-0b47-5091-8374-c03c3f0a91f8
-begin
-	wishart = Wishart(radon_county, X, radon_y)
-	fit_wishart = dhmc_sample(wishart, t_wishart(85, 2); delta=0.99, ad=:ReverseDiff)
-	# With the `generated quantities` block
-	post_wishart = posterior_df(fit_wishart) do θ
-		L_raw = lower_triangular(θ.L_diagonal, θ.L_below)
-		Sigma_raw = L_raw * L_raw'
-		sd_raw = sqrt.(diag(Sigma_raw))
-		(B=coefficients(wishart, θ), rho_B=Sigma_raw ./ (sd_raw * sd_raw'), sigma_B=θ.xi .* sd_raw)
-	end
-	dhmc_summary(post_wishart, ["mu", "sigma_B", "rho_B.1.2", "sigma_y"])
-end
-
-# ╔═╡ 094a2475-95e9-5b82-b63a-f3be3921f47a
-compare_estimates(corr_mm, post_wishart, ["mu.1", "mu.2"]; label="dhmc")
-
 # ╔═╡ fcb6f81c-449c-52a9-b43b-08269b4e4a7b
 md" ###### Posterior distributions of the correlation and the two standard deviations. The two priors give nearly the same results. The data say little about the correlation."
-
-# ╔═╡ a05ef7f7-6a6e-57b4-bdd6-57421dab8388
-let
-	f = Figure(; size=(1100, 350))
-	for (i, (title, v, w)) in enumerate((("correlation", :rho, "rho_B.1.2"), ("sd of the intercepts", :sigma_a, "sigma_B.1"),
-			("sd of the slopes", :sigma_b, "sigma_B.2")))
-		ax = Axis(f[1, i]; title)
-		density!(ax, post_corr[:, v]; color=(:black, 0.1), strokecolor=:black, strokewidth=2, label="uniform correlation")
-		density!(ax, post_wishart[:, w]; color=(:darkred, 0.1), strokecolor=:darkred, strokewidth=2, label="scaled inverse-Wishart")
-		i == 1 && axislegend(ax; position=:rt)
-	end
-	f
-end
 
 # ╔═╡ 72ec36d7-6752-5fd6-bdb2-cbe3bdf7f175
 md" ##### Several varying coefficients, and coefficients that don't vary. `X` holds the predictors of the varying coefficients, `X_0` those of the others, and `U` the group-level predictors. The correlation matrix has a uniform prior: `lkj_corr_cholesky(1)`. This prior does the work of the scaled inverse-Wishart distribution, and keeps the standard deviations and the correlations apart. `corr_cholesky_factor(K)` of TransformVariables.jl is the transpose of `cholesky_factor_corr[K]`."
@@ -414,6 +361,59 @@ begin
 		sum(logpdf.(Normal(), θ.eta)) + lkj_cholesky(θ.R) + sum(logpdf.(Normal(0, 1), θ.sigma_B)) +
 			sum(logpdf.(Normal.(mu, θ.sigma_y), m.y))
 	end
+end
+
+# ╔═╡ 3b94f4b9-b46c-5f4d-a05e-b20c13798086
+begin
+	simple = Simple(radon_county, radon_x, U_1, radon_y)
+	# ReverseDiff is faster than the default ForwardDiff for models with many parameters
+	fit_simple = dhmc_sample(simple, t_simple(1); delta=0.95, ad=:ReverseDiff)
+	post_simple = posterior_df(θ -> coefficients(simple, θ), fit_simple)
+	dhmc_summary(post_simple, [:g_a, :g_b, :sigma_a, :sigma_b, :sigma_y])
+end
+
+# ╔═╡ f6583dda-0876-5370-968e-7f15683b9158
+compare_estimates(simple_mm, post_simple, ["g_a.1", "g_b.1"]; label="dhmc")
+
+# ╔═╡ 8d2d2d73-6358-5d59-ab0f-d76d81e0a335
+begin
+	corr = Corr(radon_county, radon_x, U_1, radon_y)
+	fit_corr = dhmc_sample(corr, t_corr(1); delta=0.95, ad=:ReverseDiff)
+	post_corr = posterior_df(θ -> coefficients(corr, θ), fit_corr)
+	dhmc_summary(post_corr, [:g_a, :g_b, :sigma_a, :sigma_b, :rho, :sigma_y])
+end
+
+# ╔═╡ fd56af9e-5976-5e52-a453-82f555b8367c
+compare_estimates(corr_mm, post_corr, ["g_a.1", "g_b.1"]; label="dhmc")
+
+# ╔═╡ daa460d2-0b47-5091-8374-c03c3f0a91f8
+begin
+	wishart = Wishart(radon_county, X, radon_y)
+	fit_wishart = dhmc_sample(wishart, t_wishart(85, 2); delta=0.99, ad=:ReverseDiff)
+	# With the `generated quantities` block
+	post_wishart = posterior_df(fit_wishart) do θ
+		L_raw = lower_triangular(θ.L_diagonal, θ.L_below)
+		Sigma_raw = L_raw * L_raw'
+		sd_raw = sqrt.(diag(Sigma_raw))
+		(B=coefficients(wishart, θ), rho_B=Sigma_raw ./ (sd_raw * sd_raw'), sigma_B=θ.xi .* sd_raw)
+	end
+	dhmc_summary(post_wishart, ["mu", "sigma_B", "rho_B.1.2", "sigma_y"])
+end
+
+# ╔═╡ 094a2475-95e9-5b82-b63a-f3be3921f47a
+compare_estimates(corr_mm, post_wishart, ["mu.1", "mu.2"]; label="dhmc")
+
+# ╔═╡ a05ef7f7-6a6e-57b4-bdd6-57421dab8388
+let
+	f = Figure(; size=(1100, 350))
+	for (i, (title, v, w)) in enumerate((("correlation", :rho, "rho_B.1.2"), ("sd of the intercepts", :sigma_a, "sigma_B.1"),
+			("sd of the slopes", :sigma_b, "sigma_B.2")))
+		ax = Axis(f[1, i]; title)
+		density!(ax, post_corr[:, v]; color=(:black, 0.1), strokecolor=:black, strokewidth=2, label="uniform correlation")
+		density!(ax, post_wishart[:, w]; color=(:darkred, 0.1), strokecolor=:darkred, strokewidth=2, label="scaled inverse-Wishart")
+		i == 1 && axislegend(ax; position=:rt)
+	end
+	f
 end
 
 # ╔═╡ 62c5132e-a718-5f32-9841-0729eb37ab92
@@ -595,19 +595,8 @@ end
 # ╔═╡ 13b7c200-dc45-52ea-8fba-2f281020ec9f
 t_pilots = as((mu=asℝ, sigma_gamma=asℝ₊, sigma_delta=asℝ₊, sigma_y=asℝ₊, eta_gamma=as(Vector, 5), eta_delta=as(Vector, 8)))
 
-# ╔═╡ 11cb44fd-f191-5cfb-baff-33eec41c1ec6
-begin
-	pilots_model = Pilots(pilots.treatment, pilots.airport, pilots.y)
-	fit_pilots = dhmc_sample(pilots_model, t_pilots; delta=0.99, ad=:ReverseDiff)
-	post_pilots = posterior_df(θ -> effects(pilots_model, θ), fit_pilots)
-	dhmc_summary(post_pilots, [:mu, :sigma_y, :sigma_gamma, :sigma_delta])
-end
-
 # ╔═╡ d0baee5c-7075-50d8-8588-047110ea1a46
 pilots_mm = fit(MixedModel, @formula(y ~ 1 + (1 | treatment) + (1 | airport)), pilots; REML=true, contrasts=Dict(:treatment => Grouping(), :airport => Grouping()))
-
-# ╔═╡ 1237ca21-dbf9-58b2-8212-a7dfb1f1c15f
-compare_estimates(pilots_mm, post_pilots, [:mu]; label="dhmc")
 
 # ╔═╡ 5e3140e8-a32d-5d96-b54f-bf40bf97e2cc
 md"### 17.4 Multilevel logistic regression."
@@ -732,6 +721,17 @@ begin
 
 	(m::Election)(θ) = log_prior(m, θ) + sum(logpdf.(BernoulliLogit.(linear_predictor(m, θ)), m.y))
 end
+
+# ╔═╡ 11cb44fd-f191-5cfb-baff-33eec41c1ec6
+begin
+	pilots_model = Pilots(pilots.treatment, pilots.airport, pilots.y)
+	fit_pilots = dhmc_sample(pilots_model, t_pilots; delta=0.99, ad=:ReverseDiff)
+	post_pilots = posterior_df(θ -> effects(pilots_model, θ), fit_pilots)
+	dhmc_summary(post_pilots, [:mu, :sigma_y, :sigma_gamma, :sigma_delta])
+end
+
+# ╔═╡ 1237ca21-dbf9-58b2-8212-a7dfb1f1c15f
+compare_estimates(pilots_mm, post_pilots, [:mu]; label="dhmc")
 
 # ╔═╡ 15af582f-1551-58f2-873e-04a53c82dec5
 begin

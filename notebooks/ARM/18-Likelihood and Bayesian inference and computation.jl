@@ -1,29 +1,8 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
-
-# ╔═╡ d047a4cc-70f4-5d7f-97b4-563d4742a833
-md"## 18-Likelihood and Bayesian inference and computation."
-
-# ╔═╡ 716f3a92-d95d-5a42-940c-7c02c735e996
-md" ###### Widen the cells."
-
-# ╔═╡ 40a42842-041c-5399-bc87-215fce5dc57a
-html"""
-<style>
-    main {
-        margin: 0 auto;
-        max-width: 2000px;
-        padding-left: max(160px, 10%);
-        padding-right: max(160px, 15%);
-    }
-</style>
-"""
-
-# ╔═╡ 92db62ac-4ef8-56d7-a278-df85de71fb2a
-md"###### A typical set of Julia packages to include in notebooks."
 
 # ╔═╡ 6c05216f-37ed-5375-bb1a-d51bcb19bdc0
 using Pkg
@@ -46,6 +25,27 @@ begin
     # Include basic packages
     using ARMDHMCPlutoSupport
 end
+
+# ╔═╡ d047a4cc-70f4-5d7f-97b4-563d4742a833
+md"## 18-Likelihood and Bayesian inference and computation."
+
+# ╔═╡ 716f3a92-d95d-5a42-940c-7c02c735e996
+md" ###### Widen the cells."
+
+# ╔═╡ 40a42842-041c-5399-bc87-215fce5dc57a
+html"""
+<style>
+    main {
+        margin: 0 auto;
+        max-width: 2000px;
+        padding-left: max(160px, 10%);
+        padding-right: max(160px, 15%);
+    }
+</style>
+"""
+
+# ╔═╡ 92db62ac-4ef8-56d7-a278-df85de71fb2a
+md"###### A typical set of Julia packages to include in notebooks."
 
 # ╔═╡ 493322a3-d50e-500c-92ad-7d91458b2624
 md"""
