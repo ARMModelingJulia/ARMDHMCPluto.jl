@@ -1,8 +1,28 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
+
+# ╔═╡ aff6070e-83c1-5af2-8cd2-d33a59cf1969
+using Pkg
+
+# ╔═╡ fb3d3524-3f75-55f6-9f08-8106d90494ad
+Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
+
+# ╔═╡ 43679c54-f043-513a-9ebe-f302260033af
+begin
+    # Specific to this notebook
+    using GLM
+    using Optim: Optim, optimize
+    using Random
+
+    # Graphics related
+    using CairoMakie
+
+    # Include basic packages
+    using ARMDHMCPlutoSupport
+end
 
 # ╔═╡ 9d949351-877b-5851-b55a-036ce56486b8
 md"## 24-Model checking and comparison."
@@ -24,26 +44,6 @@ html"""
 
 # ╔═╡ 7a989c3f-8f9d-59be-a43b-f5d542102124
 md"###### A typical set of Julia packages to include in notebooks."
-
-# ╔═╡ aff6070e-83c1-5af2-8cd2-d33a59cf1969
-using Pkg
-
-# ╔═╡ fb3d3524-3f75-55f6-9f08-8106d90494ad
-Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
-
-# ╔═╡ 43679c54-f043-513a-9ebe-f302260033af
-begin
-    # Specific to this notebook
-    using GLM
-    using Optim: Optim, optimize
-    using Random
-
-    # Graphics related
-    using CairoMakie
-
-    # Include basic packages
-    using ARMDHMCPlutoSupport
-end
 
 # ╔═╡ 998f1a38-7630-5fad-8768-31cf42ff6f34
 md"""
@@ -352,26 +352,6 @@ begin
 		sum(log_link_lpmf.(m.y[:, 2:end], learning_rates(m, θ) .* (m.n_avoid .+ m.n_shock)[:, 2:end]))
 end
 
-# ╔═╡ 30a610e7-f590-52c1-8959-d3b06b6b38a4
-begin
-	rate = Rate(y, n_avoid, n_shock)
-	# ReverseDiff is faster than the default ForwardDiff for models with many parameters
-	fit_rate = dhmc_sample(rate, as((mu_b=asℝ, sigma_b=asℝ₊, eta=as(Vector, n_dogs))); delta=0.95, ad=:ReverseDiff,
-		init=(mu_b=-2.0, sigma_b=0.3, eta=zeros(n_dogs)))
-	post_rate = posterior_df(θ -> (; b=learning_rates(rate, θ)), fit_rate)
-	dhmc_summary(post_rate, [:mu_b, :sigma_b])
-end
-
-# ╔═╡ 09246126-787d-52e4-8f12-67efab5b82d3
-begin
-	Random.seed!(244)
-	rate_rep = map(draws_20) do s
-		b = -exp.(post_rate.mu_b[s] .+ post_rate.sigma_b[s] .* randn(n_dogs))      # new dogs
-		replicate_dogs((j, avoided, shocked) -> exp(b[j] * (avoided + shocked)))
-	end
-	plot_check(rate_rep, "log link, varying b")
-end
-
 # ╔═╡ e100fd4b-4c46-59fd-b425-d0febd7a185f
 md" #### The full multilevel model."
 
@@ -430,6 +410,26 @@ begin
 			log1p(-θ.rho_b^2) +                  # `lkj_corr_cholesky(2)`, for a 2×2 correlation matrix
 			sum(log_link_lpmf.(m.y[:, 2:end], b_1 .* m.n_avoid[:, 2:end] .+ b_2 .* m.n_shock[:, 2:end]))
 	end
+end
+
+# ╔═╡ 30a610e7-f590-52c1-8959-d3b06b6b38a4
+begin
+	rate = Rate(y, n_avoid, n_shock)
+	# ReverseDiff is faster than the default ForwardDiff for models with many parameters
+	fit_rate = dhmc_sample(rate, as((mu_b=asℝ, sigma_b=asℝ₊, eta=as(Vector, n_dogs))); delta=0.95, ad=:ReverseDiff,
+		init=(mu_b=-2.0, sigma_b=0.3, eta=zeros(n_dogs)))
+	post_rate = posterior_df(θ -> (; b=learning_rates(rate, θ)), fit_rate)
+	dhmc_summary(post_rate, [:mu_b, :sigma_b])
+end
+
+# ╔═╡ 09246126-787d-52e4-8f12-67efab5b82d3
+begin
+	Random.seed!(244)
+	rate_rep = map(draws_20) do s
+		b = -exp.(post_rate.mu_b[s] .+ post_rate.sigma_b[s] .* randn(n_dogs))      # new dogs
+		replicate_dogs((j, avoided, shocked) -> exp(b[j] * (avoided + shocked)))
+	end
+	plot_check(rate_rep, "log link, varying b")
 end
 
 # ╔═╡ de8b81d0-d20c-591d-8b60-cdeb265d0b7a

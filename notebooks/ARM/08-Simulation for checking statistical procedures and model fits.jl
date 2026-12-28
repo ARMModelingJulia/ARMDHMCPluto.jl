@@ -1,29 +1,8 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
-
-# ╔═╡ c9449be3-23f5-580e-b90d-d98307965a9e
-md"## 08-Simulation for checking statistical procedures and model fits."
-
-# ╔═╡ e6ec0e64-8cde-5c48-a5d4-b21d7f811432
-md" ###### Widen the cells."
-
-# ╔═╡ ecb6fd03-471a-5683-a5e6-f97f6bae4704
-html"""
-<style>
-    main {
-        margin: 0 auto;
-        max-width: 2000px;
-        padding-left: max(160px, 10%);
-        padding-right: max(160px, 15%);
-    }
-</style>
-"""
-
-# ╔═╡ e054719a-9381-572e-9b46-92b8c5bf26bf
-md"###### A typical set of Julia packages to include in notebooks."
 
 # ╔═╡ 44f6b610-89c3-5550-90b2-ac073fc25068
 using Pkg
@@ -45,6 +24,27 @@ begin
     # Include basic packages
     using ARMDHMCPlutoSupport
 end
+
+# ╔═╡ c9449be3-23f5-580e-b90d-d98307965a9e
+md"## 08-Simulation for checking statistical procedures and model fits."
+
+# ╔═╡ e6ec0e64-8cde-5c48-a5d4-b21d7f811432
+md" ###### Widen the cells."
+
+# ╔═╡ ecb6fd03-471a-5683-a5e6-f97f6bae4704
+html"""
+<style>
+    main {
+        margin: 0 auto;
+        max-width: 2000px;
+        padding-left: max(160px, 10%);
+        padding-right: max(160px, 15%);
+    }
+</style>
+"""
+
+# ╔═╡ e054719a-9381-572e-9b46-92b8c5bf26bf
+md"###### A typical set of Julia packages to include in notebooks."
 
 # ╔═╡ 2be54084-a29f-556f-a80b-70cdbcfd98ba
 md"""

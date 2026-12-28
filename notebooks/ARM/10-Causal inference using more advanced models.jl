@@ -1,8 +1,28 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
+
+# ╔═╡ 267aa799-f0da-5604-a89f-f505247c8e63
+using Pkg
+
+# ╔═╡ f4dca6cf-720a-5ad6-81c1-c7a6698d9696
+Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
+
+# ╔═╡ 2ab91ed7-ed9c-5b0a-836e-49bb73a4f5de
+begin
+    # Specific to this notebook
+    using GLM
+    using Random
+    using Statistics
+
+    # Graphics related
+    using CairoMakie
+
+    # Include basic packages
+    using ARMDHMCPlutoSupport
+end
 
 # ╔═╡ 6595ea31-6493-5e8a-b6d1-0a4dd0940ded
 md"## 10-Causal inference using more advanced models."
@@ -24,26 +44,6 @@ html"""
 
 # ╔═╡ 8465edf0-ac0a-579e-94ea-d84231228d59
 md"###### A typical set of Julia packages to include in notebooks."
-
-# ╔═╡ 267aa799-f0da-5604-a89f-f505247c8e63
-using Pkg
-
-# ╔═╡ f4dca6cf-720a-5ad6-81c1-c7a6698d9696
-Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
-
-# ╔═╡ 2ab91ed7-ed9c-5b0a-836e-49bb73a4f5de
-begin
-    # Specific to this notebook
-    using GLM
-    using Random
-    using Statistics
-
-    # Graphics related
-    using CairoMakie
-
-    # Include basic packages
-    using ARMDHMCPlutoSupport
-end
 
 # ╔═╡ 507df1a0-a4bb-5dac-b7c5-3350c1db2e2e
 md"""

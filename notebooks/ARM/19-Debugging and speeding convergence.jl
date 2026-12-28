@@ -1,8 +1,28 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
+
+# ╔═╡ cfc2f0f6-fb4f-584c-b96c-9c1460b9ecf0
+using Pkg
+
+# ╔═╡ a21b79ab-d6a4-5bd8-b461-dd5f08da495f
+Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
+
+# ╔═╡ 03ad9c17-3307-5a85-9c2d-904779424759
+begin
+    # Specific to this notebook
+    using GLM
+    using MixedModels
+    using Random
+
+    # Graphics related
+    using CairoMakie
+
+    # Include basic packages
+    using ARMDHMCPlutoSupport
+end
 
 # ╔═╡ d3c796bb-35fa-5f4e-b4bb-50ec8103e472
 md"## 19-Debugging and speeding convergence."
@@ -24,26 +44,6 @@ html"""
 
 # ╔═╡ 4d8afa2b-3195-5089-85d1-06d4e33d5c7e
 md"###### A typical set of Julia packages to include in notebooks."
-
-# ╔═╡ cfc2f0f6-fb4f-584c-b96c-9c1460b9ecf0
-using Pkg
-
-# ╔═╡ a21b79ab-d6a4-5bd8-b461-dd5f08da495f
-Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
-
-# ╔═╡ 03ad9c17-3307-5a85-9c2d-904779424759
-begin
-    # Specific to this notebook
-    using GLM
-    using MixedModels
-    using Random
-
-    # Graphics related
-    using CairoMakie
-
-    # Include basic packages
-    using ARMDHMCPlutoSupport
-end
 
 # ╔═╡ 86218067-2034-523d-99b4-1f02d78e5428
 md"""
@@ -542,18 +542,6 @@ t_election = as((b_0=asℝ, b_female=asℝ, b_black=asℝ, b_female_black=asℝ,
 	sigma_age=asℝ₊, sigma_edu=asℝ₊, sigma_age_edu=asℝ₊, sigma_state=asℝ₊, sigma_region=asℝ₊,
 	eta_age=as(Vector, 4), eta_edu=as(Vector, 4), eta_age_edu=as(Array, 4, 4), eta_state=as(Vector, 51), eta_region=as(Vector, 5)))
 
-# ╔═╡ 691cae5f-6eea-5ffc-9224-0355d328b20d
-begin
-	election = Election(polls.bush, polls.female, polls.black, polls.age, polls.edu, polls.state, region, v_prev)
-	fit_election = dhmc_sample(election, t_election; delta=0.998, ad=:ReverseDiff)
-	post_election = posterior_df(fit_election) do θ
-		e = effects(election, θ)
-		(; e..., mu_adj=θ.b_0 + mean(e.a_age) + mean(e.a_edu) + mean(e.a_age_edu) + mean(e.a_state),
-			a_age_adj=e.a_age .- mean(e.a_age), a_edu_adj=e.a_edu .- mean(e.a_edu), a_region_adj=e.a_region .- mean(e.a_region))
-	end
-	dhmc_summary(post_election, [:b_0, :mu_adj, :a_age, :a_age_adj, :a_edu, :a_edu_adj, :a_region, :a_region_adj])
-end
-
 # ╔═╡ 1d4ff550-eb07-57c3-ab07-c0f3616ecf05
 md"The standard deviations (`std`) of `mu_adj` and of the adjusted effects are smaller than those of `b_0` and the effects themselves."
 
@@ -678,6 +666,18 @@ begin
 			logpdf(Normal(0, 1), θ.sigma_g) + logpdf(Normal(0, 1), θ.sigma_d) +
 			sum(logpdf.(Normal.(θ.mu .+ g[m.treatment] .+ d[m.airport], θ.sigma_y), m.y))
 	end
+end
+
+# ╔═╡ 691cae5f-6eea-5ffc-9224-0355d328b20d
+begin
+	election = Election(polls.bush, polls.female, polls.black, polls.age, polls.edu, polls.state, region, v_prev)
+	fit_election = dhmc_sample(election, t_election; delta=0.998, ad=:ReverseDiff)
+	post_election = posterior_df(fit_election) do θ
+		e = effects(election, θ)
+		(; e..., mu_adj=θ.b_0 + mean(e.a_age) + mean(e.a_edu) + mean(e.a_age_edu) + mean(e.a_state),
+			a_age_adj=e.a_age .- mean(e.a_age), a_edu_adj=e.a_edu .- mean(e.a_edu), a_region_adj=e.a_region .- mean(e.a_region))
+	end
+	dhmc_summary(post_election, [:b_0, :mu_adj, :a_age, :a_age_adj, :a_edu, :a_edu_adj, :a_region, :a_region_adj])
 end
 
 # ╔═╡ fcb459f1-e133-50f8-8761-cbe76d6468f3
@@ -872,15 +872,6 @@ end
 # `as_interval(0, 1000)` is Stan's `<lower=0, upper=1000>`
 t_schools(J) = as((mu_theta=asℝ, sigma_theta=as_interval(0, 1000), eta=as(Vector, J)))
 
-# ╔═╡ e533f67b-cd08-5f31-9924-d85164af518f
-begin
-	school_y, school_sd = Float64.(schools.estimate), Float64.(schools.sd)
-	eight = Schools(school_y, school_sd)
-	fit_schools = dhmc_sample(eight, t_schools(8); delta=0.99)
-	post_schools = posterior_df(θ -> (; theta=school_effects(eight, θ)), fit_schools)
-	dhmc_summary(post_schools, [:theta, :mu_theta, :sigma_theta])
-end
-
 # ╔═╡ d3ad9b00-cd54-523a-a751-e177b164207d
 md" ##### A half-Cauchy prior, built from redundant parameters: `sigma_theta = |xi| / sqrt(tau_eta)` with a normal `xi` and a chi-squared `tau_eta`. The scale of the prior is 25."
 
@@ -926,6 +917,15 @@ begin
 		logpdf(Chisq(1), θ.tau_eta) +                          # chi-squared with 1 degree of freedom
 		sum(logpdf.(Normal(), θ.eta_raw)) +
 		sum(logpdf.(Normal.(school_effects(m, θ).theta, m.sigma_y), m.y))
+end
+
+# ╔═╡ e533f67b-cd08-5f31-9924-d85164af518f
+begin
+	school_y, school_sd = Float64.(schools.estimate), Float64.(schools.sd)
+	eight = Schools(school_y, school_sd)
+	fit_schools = dhmc_sample(eight, t_schools(8); delta=0.99)
+	post_schools = posterior_df(θ -> (; theta=school_effects(eight, θ)), fit_schools)
+	dhmc_summary(post_schools, [:theta, :mu_theta, :sigma_theta])
 end
 
 # ╔═╡ 1dc93566-79b1-576d-929b-f39ab3667ad2

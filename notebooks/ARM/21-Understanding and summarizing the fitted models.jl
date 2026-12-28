@@ -1,8 +1,28 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
+
+# ╔═╡ 668a7620-9cf6-5b44-a471-fbc7fefa5b49
+using Pkg
+
+# ╔═╡ 82a68e56-19a4-5238-a79d-e89e5a6ce4af
+Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
+
+# ╔═╡ 81454014-4ef5-5cbb-a8f7-1d464cee80a7
+begin
+    # Specific to this notebook
+    using GLM
+    using MixedModels
+    using Random
+
+    # Graphics related
+    using CairoMakie
+
+    # Include basic packages
+    using ARMDHMCPlutoSupport
+end
 
 # ╔═╡ 007cd006-f430-5698-8827-78e39ccb5187
 md"## 21-Understanding and summarizing the fitted models."
@@ -24,26 +44,6 @@ html"""
 
 # ╔═╡ e4019c12-b2b3-55be-9134-0e79f2e62766
 md"###### A typical set of Julia packages to include in notebooks."
-
-# ╔═╡ 668a7620-9cf6-5b44-a471-fbc7fefa5b49
-using Pkg
-
-# ╔═╡ 82a68e56-19a4-5238-a79d-e89e5a6ce4af
-Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
-
-# ╔═╡ 81454014-4ef5-5cbb-a8f7-1d464cee80a7
-begin
-    # Specific to this notebook
-    using GLM
-    using MixedModels
-    using Random
-
-    # Graphics related
-    using CairoMakie
-
-    # Include basic packages
-    using ARMDHMCPlutoSupport
-end
 
 # ╔═╡ 56fd2ff0-cabf-53f8-a104-f13987f90e77
 md"""

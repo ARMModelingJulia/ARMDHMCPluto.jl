@@ -43,6 +43,8 @@ julia> Pluto.run()
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager.
 
+The notebook files are saved in the format of Pluto 1.1.2. Another version changes the version line, and possibly the places of cells, when it opens a notebook: see [Notebook file format](https://armmodelingjulia.github.io/ARMModeling.jl/dev/notebook_format/).
+
 ## Comparing with Stan
 
 The last section of a notebook runs the Stan programs and compares the posteriors and the elapsed times. It is off by default. To switch it on, set `compare_stan = true` in the notebook, or start Julia with the environment variable `ARM_STAN=true`. It needs:

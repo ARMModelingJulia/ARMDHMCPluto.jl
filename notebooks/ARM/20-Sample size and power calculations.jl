@@ -1,8 +1,27 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
+
+# ╔═╡ ddae28a4-7371-5a29-a5e7-1c2f460b3dd6
+using Pkg
+
+# ╔═╡ 4d8f2537-db9b-5fcd-aeb9-9541115972f9
+Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
+
+# ╔═╡ f4c58927-69a6-5006-aec8-b1ab80a88564
+begin
+    # Specific to this notebook
+    using MixedModels
+    using Random
+
+    # Graphics related
+    using CairoMakie
+
+    # Include basic packages
+    using ARMDHMCPlutoSupport
+end
 
 # ╔═╡ c3c954aa-6b61-5a82-8e04-423b77dc3da8
 md"## 20-Sample size and power calculations."
@@ -24,25 +43,6 @@ html"""
 
 # ╔═╡ fde8dd70-2063-5960-a24e-5b83f4138e0b
 md"###### A typical set of Julia packages to include in notebooks."
-
-# ╔═╡ ddae28a4-7371-5a29-a5e7-1c2f460b3dd6
-using Pkg
-
-# ╔═╡ 4d8f2537-db9b-5fcd-aeb9-9541115972f9
-Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
-
-# ╔═╡ f4c58927-69a6-5006-aec8-b1ab80a88564
-begin
-    # Specific to this notebook
-    using MixedModels
-    using Random
-
-    # Graphics related
-    using CairoMakie
-
-    # Include basic packages
-    using ARMDHMCPlutoSupport
-end
 
 # ╔═╡ e8e23a16-c96b-5043-b6bb-8a8b5ab49327
 md"""

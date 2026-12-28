@@ -1,8 +1,28 @@
 ### A Pluto.jl notebook ###
-# v0.19.38
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
+
+# ╔═╡ fa6b6dd2-c75e-51fc-9fd3-5f9f85101694
+using Pkg
+
+# ╔═╡ d89baa79-4d65-5b76-8eac-d3c17fc7d7dd
+Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
+
+# ╔═╡ c87fa6c4-dfb2-5161-9a16-09a5539e7dec
+begin
+    # Specific to this notebook
+    using GLM
+    using MixedModels
+    using Random
+
+    # Graphics related
+    using CairoMakie
+
+    # Include basic packages
+    using ARMDHMCPlutoSupport
+end
 
 # ╔═╡ 92f8f82d-e168-554e-ad49-8329747b4934
 md"## 23-Causal inference using multilevel models."
@@ -24,26 +44,6 @@ html"""
 
 # ╔═╡ 6703a31e-3f66-5592-ad00-795541f0a68b
 md"###### A typical set of Julia packages to include in notebooks."
-
-# ╔═╡ fa6b6dd2-c75e-51fc-9fd3-5f9f85101694
-using Pkg
-
-# ╔═╡ d89baa79-4d65-5b76-8eac-d3c17fc7d7dd
-Pkg.activate(expanduser("~/.julia/dev/ARMDHMCPluto"))
-
-# ╔═╡ c87fa6c4-dfb2-5161-9a16-09a5539e7dec
-begin
-    # Specific to this notebook
-    using GLM
-    using MixedModels
-    using Random
-
-    # Graphics related
-    using CairoMakie
-
-    # Include basic packages
-    using ARMDHMCPlutoSupport
-end
 
 # ╔═╡ 6e6bb74d-9688-55e2-ae06-e8b23a14c59b
 md"""
@@ -131,28 +131,8 @@ end
 # ╔═╡ b248f5ae-1e8c-57fc-82c9-c31195a9f94f
 t_grades(J) = as((mu_a=as(Vector, 4), theta=as(Vector, 4), sigma_a=as(Vector, asℝ₊, 4), sigma_y=as(Vector, asℝ₊, 4), eta=as(Vector, J)))
 
-# ╔═╡ 6799b747-f0e8-5568-b184-739547240d14
-begin
-	n_pairs = maximum(electric.pair)
-	grade_pair = electric.grade[1:n_pairs]
-	grades_model = Grades(electric.grade, electric.pair, grade_pair, electric.treatment, electric.post_test)
-	# ReverseDiff is faster than the default ForwardDiff for models with many parameters
-	fit_grades = dhmc_sample(grades_model, t_grades(n_pairs); delta=0.95, ad=:ReverseDiff)
-	post_grades = posterior_df(θ -> (; a=pair_intercepts(grades_model, θ)), fit_grades)
-	dhmc_summary(post_grades, [:theta, :mu_a, :sigma_y, :sigma_a])
-end
-
 # ╔═╡ 51a95dce-6ef7-5193-a6fe-b55f7aa8645d
 md" ##### The reference: a separate model for each grade in MixedModels.jl."
-
-# ╔═╡ 00b2d596-08af-53a4-b194-1c540746e6c8
-begin
-	grade_fits(formula) = [fit(MixedModel, formula, electric[electric.grade .== k, :]; REML=true, contrasts=Dict(:pair => Grouping())) for k in 1:4]
-	compare_grades(ms, post) = DataFrame(; grade=1:4, estimate=[coef(m)[2] for m in ms], se=[stderror(m)[2] for m in ms],
-		dhmc_mean=[mean(post[:, "theta.$k"]) for k in 1:4], dhmc_sd=[std(post[:, "theta.$k"]) for k in 1:4])
-	grades_mm = grade_fits(@formula(post_test ~ treatment + (1 | pair)))
-	compare_grades(grades_mm, post_grades)
-end
 
 # ╔═╡ 5667e198-5a26-5628-a3c3-3e5924e54f43
 md" ##### A simple model with the pre-test, and one treatment effect for all grades."
@@ -204,19 +184,8 @@ end
 # ╔═╡ 4e218497-5359-51c8-8f0b-1e307bb04bf1
 t_simple(J) = as((mu_a=asℝ, theta=asℝ, b_pre_test=asℝ, sigma_a=asℝ₊, sigma_y=asℝ₊, eta=as(Vector, J)))
 
-# ╔═╡ 42429e8e-f74f-5cfc-9a78-11278f26f44e
-begin
-	simple = Simple(electric.pair, electric.treatment, electric.pre_test, electric.post_test)
-	fit_simple = dhmc_sample(simple, t_simple(n_pairs); delta=0.95, ad=:ReverseDiff)
-	post_simple = posterior_df(θ -> (; a=pair_intercepts(simple, θ)), fit_simple)
-	dhmc_summary(post_simple, [:mu_a, :theta, :b_pre_test, :sigma_y, :sigma_a])
-end
-
 # ╔═╡ 64c5b056-d307-5486-9dfc-c19e89e89315
 simple_mm = fit(MixedModel, @formula(post_test ~ treatment + pre_test + (1 | pair)), electric; REML=true, contrasts=Dict(:pair => Grouping()))
-
-# ╔═╡ 88b58a64-76b5-54f9-a404-fbb2b2396a76
-compare_estimates(simple_mm, post_simple, [:mu_a, :theta, :b_pre_test]; label="dhmc")
 
 # ╔═╡ 4a0da35a-1c80-5f53-8f01-730f81dec5d5
 md" ##### All 4 grades at once, with the pre-test."
@@ -269,6 +238,37 @@ begin
 			sum(logpdf.(Normal.(a[m.pair] .+ theta[m.grade] .* m.treatment .+ b_pre_test[m.grade] .* m.pre_test, sigma_y[m.grade]), m.y))
 	end
 end
+
+# ╔═╡ 6799b747-f0e8-5568-b184-739547240d14
+begin
+	n_pairs = maximum(electric.pair)
+	grade_pair = electric.grade[1:n_pairs]
+	grades_model = Grades(electric.grade, electric.pair, grade_pair, electric.treatment, electric.post_test)
+	# ReverseDiff is faster than the default ForwardDiff for models with many parameters
+	fit_grades = dhmc_sample(grades_model, t_grades(n_pairs); delta=0.95, ad=:ReverseDiff)
+	post_grades = posterior_df(θ -> (; a=pair_intercepts(grades_model, θ)), fit_grades)
+	dhmc_summary(post_grades, [:theta, :mu_a, :sigma_y, :sigma_a])
+end
+
+# ╔═╡ 00b2d596-08af-53a4-b194-1c540746e6c8
+begin
+	grade_fits(formula) = [fit(MixedModel, formula, electric[electric.grade .== k, :]; REML=true, contrasts=Dict(:pair => Grouping())) for k in 1:4]
+	compare_grades(ms, post) = DataFrame(; grade=1:4, estimate=[coef(m)[2] for m in ms], se=[stderror(m)[2] for m in ms],
+		dhmc_mean=[mean(post[:, "theta.$k"]) for k in 1:4], dhmc_sd=[std(post[:, "theta.$k"]) for k in 1:4])
+	grades_mm = grade_fits(@formula(post_test ~ treatment + (1 | pair)))
+	compare_grades(grades_mm, post_grades)
+end
+
+# ╔═╡ 42429e8e-f74f-5cfc-9a78-11278f26f44e
+begin
+	simple = Simple(electric.pair, electric.treatment, electric.pre_test, electric.post_test)
+	fit_simple = dhmc_sample(simple, t_simple(n_pairs); delta=0.95, ad=:ReverseDiff)
+	post_simple = posterior_df(θ -> (; a=pair_intercepts(simple, θ)), fit_simple)
+	dhmc_summary(post_simple, [:mu_a, :theta, :b_pre_test, :sigma_y, :sigma_a])
+end
+
+# ╔═╡ 88b58a64-76b5-54f9-a404-fbb2b2396a76
+compare_estimates(simple_mm, post_simple, [:mu_a, :theta, :b_pre_test]; label="dhmc")
 
 # ╔═╡ b6972f4c-65d1-57f8-8e58-a7fd116b2cf8
 t_grades_pre(J) = as((mu_a=as(Vector, 4), theta=as(Vector, 4), b_pre_test=as(Vector, 4), sigma_a=as(Vector, asℝ₊, 4),
