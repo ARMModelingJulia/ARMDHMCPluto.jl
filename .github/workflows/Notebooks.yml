@@ -43,8 +43,6 @@ jobs:
       TMPDIR: ${{ github.workspace }}/nblogs
     steps:
       # The notebooks activate ~/.julia/dev/<project>: check it out and link it there.
-      # ARMDHMCPlutoSupport is cloned next to it until it is registered
-      # ([sources] in Project.toml); this needs it to be public.
       - uses: actions/checkout@v7
         with:
           path: ${{ env.PROJECT }}
@@ -52,8 +50,6 @@ jobs:
         run: |
           mkdir -p ~/.julia/dev
           ln -s "$GITHUB_WORKSPACE/$PROJECT" ~/.julia/dev/$PROJECT
-          git clone --depth 1 https://github.com/ARMModelingJulia/ARMDHMCPlutoSupport.jl.git "$GITHUB_WORKSPACE/ARMDHMCPlutoSupport"
-          ln -s "$GITHUB_WORKSPACE/ARMDHMCPlutoSupport" ~/.julia/dev/ARMDHMCPlutoSupport
       # Before the first use of Julia: without TMPDIR the cache step can't update the registry
       - name: Create the log folder
         run: mkdir -p "$TMPDIR"

@@ -20,7 +20,7 @@ begin
     using CairoMakie
 
     # Include basic packages
-    using ARMDHMCPlutoSupport
+    using ARMModeling, DynamicHMC, TransformVariables
 end
 
 # ╔═╡ 2871cb60-b1e4-527a-b010-df8319fd4998
